@@ -1,0 +1,2265 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สมุดจดงาน &amp; ตารางเรียน — 2/2569</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Ink-wash Lotus & Misty Mountain Palette (Light Mode) */
+      --bg: #f3efe4;
+      --bg-grad-1: #f7f3e8;
+      --bg-grad-2: #e7ebe4;
+      --surface: rgba(255, 253, 248, 0.88);
+      --surface-solid: #fffdf8;
+      --surface-soft: rgba(238, 242, 235, 0.78);
+      --border: rgba(112, 134, 121, 0.24);
+      --border-strong: rgba(95, 122, 109, 0.42);
+      --ink: #242b27;
+      --muted: #606d66;
+      --brand: #4b6b5c;
+      --brand-hover: #3c584b;
+      --brand-ink: #ffffff;
+      --lotus: #d47c82;
+      --lotus-soft: rgba(212, 124, 130, 0.14);
+      --pavilion: #a64d3f;
+      --pavilion-soft: rgba(166, 77, 63, 0.13);
+      --jade-soft: rgba(75, 107, 92, 0.12);
+      --gold: #b88b4a;
+      --danger: #b84444;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 6px 24px rgba(36, 43, 39, 0.07), 0 1px 3px rgba(36, 43, 39, 0.05);
+      --shadow-sm: 0 2px 8px rgba(36, 43, 39, 0.06);
+      --font: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #131b18;
+      --bg-grad-1: #141d1a;
+      --bg-grad-2: #1c2824;
+      --surface: rgba(26, 37, 33, 0.88);
+      --surface-solid: #1a2521;
+      --surface-soft: rgba(36, 51, 45, 0.78);
+      --border: rgba(140, 173, 157, 0.2);
+      --border-strong: rgba(140, 173, 157, 0.38);
+      --ink: #ece8dc;
+      --muted: #9eb0a6;
+      --brand: #6f9e88;
+      --brand-hover: #81b09a;
+      --brand-ink: #101915;
+      --lotus: #e69aa0;
+      --lotus-soft: rgba(230, 154, 160, 0.16);
+      --pavilion: #cf7263;
+      --pavilion-soft: rgba(207, 114, 99, 0.18);
+      --jade-soft: rgba(111, 158, 136, 0.16);
+      --gold: #d4aa6a;
+      --danger: #e06c6c;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Atmospheric Chinese ink-wash backdrop */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .backdrop svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 55vh;
+      opacity: 0.45;
+    }
+    [data-theme="dark"] .backdrop svg { opacity: 0.22; }
+
+    /* Custom user background photo layer */
+    .bg-photo-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .bg-photo-layer.has-photo { opacity: 1; }
+    .bg-photo-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(247, 243, 232, 0.38);
+      transition: background 0.25s ease;
+    }
+    [data-theme="dark"] .bg-photo-layer::after {
+      background: rgba(16, 24, 21, 0.62);
+    }
+
+    /* Floating lotus / blossom petals */
+    .petal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      top: -24px;
+      width: 12px;
+      height: 16px;
+      border-radius: 70% 30% 70% 30% / 60% 40% 60% 40%;
+      background: radial-gradient(circle at 30% 30%, #f7d5d7, var(--lotus));
+      opacity: 0.48;
+      animation: petalFall linear infinite;
+    }
+    @keyframes petalFall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.5; }
+      90% { opacity: 0.45; }
+      100% { transform: translate3d(65px, 105vh, 0) rotate(320deg); opacity: 0; }
+    }
+    .petals-off .petal-layer { display: none; }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Terracotta rounded calendar icon with pink sparkle & float animation */
+    .brand-badge {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #b85848, #8e3d31);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(166, 77, 63, 0.3);
+      animation: badgeFloat 3.6s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes badgeFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .brand-sparkle {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      color: #f8b4be;
+      filter: drop-shadow(0 0 4px rgba(248, 180, 190, 0.8));
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.9) rotate(0deg); opacity: 0.85; }
+      50% { transform: scale(1.18) rotate(18deg); opacity: 1; }
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover { color: var(--ink); background: var(--jade-soft); }
+    .nav-tab.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+      box-shadow: 0 2px 8px rgba(75, 107, 92, 0.28);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-soft); }
+    .btn:focus-visible { outline: 2px solid var(--lotus); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: transparent;
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-lotus {
+      background: var(--lotus);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .btn-lotus:hover { filter: brightness(0.95); }
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(184, 68, 68, 0.3);
+      background: transparent;
+    }
+    .btn-danger:hover { background: rgba(184, 68, 68, 0.1); }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* View Containers */
+    .view { display: none; flex: 1; }
+    .view.active { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Chat View */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (min-width: 960px) {
+      .chat-layout { grid-template-columns: 1.55fr 1fr; }
+    }
+
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+      max-height: 76vh;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 6px 4px 12px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-line;
+      animation: msgIn 0.2s ease;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-bottom-right-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 11px;
+      opacity: 0.72;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .chat-examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      font: inherit;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      border-color: var(--lotus);
+      background: var(--lotus-soft);
+    }
+
+    .chat-composer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .composer-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .input, .select, .textarea {
+      font: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      width: 100%;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--jade-soft);
+    }
+    .composer-cat {
+      width: auto;
+      min-width: 155px;
+      flex-shrink: 0;
+    }
+
+    /* Calendar Grid */
+    .cal-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .cal-layout { grid-template-columns: 1.75fr 1fr; }
+    }
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-month-label {
+      font-size: 17px;
+      font-weight: 700;
+      min-width: 160px;
+      text-align: center;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-cell {
+      min-height: 86px;
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s ease;
+      overflow: hidden;
+    }
+    .cal-cell:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .cal-cell.other-month { opacity: 0.4; }
+    .cal-cell.selected {
+      border-color: var(--pavilion);
+      box-shadow: 0 0 0 2px var(--pavilion-soft);
+    }
+    .cal-day-num {
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-pill {
+      font-size: 10.5px;
+      line-height: 1.25;
+      padding: 2px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+    .cal-pill.class-pill {
+      background: var(--jade-soft);
+      color: var(--brand);
+      border-left: 2.5px solid var(--brand);
+    }
+    .cal-pill.task-pill {
+      background: var(--lotus-soft);
+      color: var(--pavilion);
+      border-left: 2.5px solid var(--lotus);
+    }
+    .cal-pill.task-pill.done {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+    [data-theme="dark"] .cal-pill.task-pill { color: var(--lotus); }
+
+    /* Lists & Items */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      transition: border-color 0.15s ease;
+    }
+    .item-card:hover { border-color: var(--border-strong); }
+    .item-card.done { opacity: 0.68; }
+    .item-card.done .item-title { text-decoration: line-through; }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--brand);
+      background: transparent;
+      color: var(--brand-ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+    .check-btn.checked { background: var(--brand); }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-title { font-weight: 600; font-size: 14.5px; margin: 0 0 3px; }
+    .item-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--jade-soft);
+      color: var(--brand);
+    }
+    .badge-lotus {
+      background: var(--lotus-soft);
+      color: var(--pavilion);
+    }
+    [data-theme="dark"] .badge-lotus { color: var(--lotus); }
+
+    .item-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Weekly Schedule Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+    }
+    tr:hover td { background: var(--jade-soft); }
+
+    /* Visual Weekly Timetable Grid */
+    .timetable-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-solid);
+    }
+    .timetable {
+      min-width: 820px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tt-header {
+      display: grid;
+      grid-template-columns: 76px repeat(11, 1fr);
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .tt-corner {
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .tt-hour {
+      padding: 10px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      border-right: 1px dashed var(--border);
+    }
+    .tt-hour:last-child { border-right: none; }
+    .tt-row {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      border-bottom: 1px solid var(--border);
+      min-height: 76px;
+    }
+    .tt-row:last-child { border-bottom: none; }
+    .tt-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border-right: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px;
+    }
+    .tt-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      min-height: 76px;
+    }
+    .tt-slot {
+      border-right: 1px dashed var(--border);
+    }
+    .tt-slot:last-child { border-right: none; }
+    .tt-block {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      border-radius: 10px;
+      padding: 6px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      overflow: hidden;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      text-align: left;
+      font: inherit;
+    }
+    .tt-block:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      z-index: 3;
+    }
+    .tt-block:focus-visible {
+      outline: 2px solid var(--lotus);
+      outline-offset: 2px;
+    }
+    .tt-block.tone-1 { background: rgba(75, 107, 92, 0.16); border-color: rgba(75, 107, 92, 0.42); color: var(--ink); }
+    .tt-block.tone-2 { background: rgba(212, 124, 130, 0.18); border-color: rgba(212, 124, 130, 0.45); color: var(--ink); }
+    .tt-block.tone-3 { background: rgba(166, 77, 63, 0.16); border-color: rgba(166, 77, 63, 0.42); color: var(--ink); }
+    .tt-block.tone-4 { background: rgba(184, 139, 74, 0.18); border-color: rgba(184, 139, 74, 0.45); color: var(--ink); }
+    .tt-block-code {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tt-block-time {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .tt-block-room {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tt-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface-soft);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(18, 25, 22, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .settings-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .status-dot.connected { background: #3b9a6d; }
+    .helper-text { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+  <!-- Custom User Background Photo Layer -->
+  <div class="bg-photo-layer" id="bgPhotoLayer" aria-hidden="true"></div>
+
+  <!-- Ink-wash Mountain & Lotus Pond SVG Backdrop -->
+  <div class="backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1440 500" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7f9a8c" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#7f9a8c" stop-opacity="0.04"/>
+        </linearGradient>
+        <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4b6b5c" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#4b6b5c" stop-opacity="0.08"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,360 Q180,210 360,310 T740,260 T1120,170 T1440,290 L1440,500 L0,500 Z" fill="url(#mtnFar)"/>
+      <path d="M0,410 Q220,300 480,380 T980,330 T1440,360 L1440,500 L0,500 Z" fill="url(#mtnNear)"/>
+      <ellipse cx="220" cy="468" rx="90" ry="16" fill="#5f7a6d" opacity="0.24"/>
+      <ellipse cx="340" cy="476" rx="64" ry="12" fill="#5f7a6d" opacity="0.2"/>
+      <circle cx="205" cy="455" r="14" fill="#d47c82" opacity="0.32"/>
+      <circle cx="310" cy="463" r="11" fill="#d47c82" opacity="0.28"/>
+    </svg>
+  </div>
+
+  <!-- Floating Lotus Blossom Petals -->
+  <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+            <line x1="16" y1="3" x2="16" y2="7"></line>
+            <line x1="8" y1="3" x2="8" y2="7"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 15l2 2 4-4"></path>
+          </svg>
+          <svg class="brand-sparkle" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">สมุดจดงาน &amp; ตารางเรียน</h1>
+          <p class="brand-sub">ภาคการศึกษา 2/2569 · ผู้ช่วยจดงานและปฏิทินอัตโนมัติ</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="เมนูหลัก">
+        <button class="nav-tab active" data-view="chat" role="tab">💬 แชทจดงาน</button>
+        <button class="nav-tab" data-view="calendar" role="tab">🗓️ ปฏิทิน</button>
+        <button class="nav-tab" data-view="checklist" role="tab">✅ เช็คลิสต์งาน</button>
+        <button class="nav-tab" data-view="schedule" role="tab">📚 ตารางเรียน</button>
+        <button class="nav-tab" data-view="settings" role="tab">⚙️ ตั้งค่า &amp; ซิงก์</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn icon-btn" id="quickBgBtn" title="เลือกภาพพื้นหลัง" aria-label="เลือกภาพพื้นหลัง">🖼️</button>
+        <button class="btn icon-btn" id="themeToggle" title="สลับโหมดสว่าง / มืด" aria-label="สลับโหมดสว่าง / มืด">🌙</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: CHAT -->
+    <section class="view active" id="view-chat">
+      <div class="chat-layout">
+        <div class="card chat-card">
+          <div class="card-header">
+            <h2 class="card-title">🌸 พิมพ์แชทเพื่อจดงานหรือแก้ตารางเรียน</h2>
+            <button class="btn btn-sm" id="clearChatBtn">ล้างหน้าแชท</button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <div class="chat-composer">
+            <div class="chat-examples" aria-label="ตัวอย่างคำสั่ง">
+              <button class="chip" data-example="วันที่ 27 ธันวา 69 มีประชุมร้านขายของชมรม ตอน บ่ายโมงครึ่ง ช่วยเตือนล่วงหน้าก่อนประชุมด้วยนะสัก 15 นาที">ประชุมชมรม + เตือน 15 นาที</button>
+              <button class="chip" data-example="วันที่ 8 มกรา 69 วิชา ZBS05 ไม่มีเรียน">งดเรียนระบุรหัสวิชา</button>
+              <button class="chip" data-example="วันที่ 12 มกรา 69 ยกคลาส">ยกคลาสทั้งวัน (ไม่ระบุรหัส)</button>
+              <button class="chip" data-example="วันที่ 19 มกรา 69 ไม่มีเรียนตอนเช้า">งดเรียนเฉพาะตอนเช้า</button>
+              <button class="chip" data-example="ย้ายวิชา ELE315 วันที่ 5 มกรา 69 ไปเรียนวันที่ 10 มกรา 69 ตอน 10:00">ย้าย/สลับเวลาเรียน</button>
+            </div>
+            <div class="composer-row">
+              <select class="select composer-cat" id="chatCategorySelect" aria-label="เลือกหมวดกิจกรรม">
+                <option value="auto">✨ จับหมวดอัตโนมัติ</option>
+              </select>
+              <input class="input" id="chatInput" type="text" placeholder="พิมพ์บอกงาน วันเวลา แจ้งเตือน หรือยกคลาส/ย้ายวิชาได้เลย..." autocomplete="off">
+              <button class="btn btn-primary" id="chatSendBtn">ส่ง</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🪷 งานที่กำลังจะถึง</h2>
+            <button class="btn btn-sm btn-primary" id="quickAddTaskBtn">+ เพิ่มงาน</button>
+          </div>
+          <div id="upcomingTasksList" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CALENDAR -->
+    <section class="view" id="view-calendar">
+      <div class="cal-layout">
+        <div class="card">
+          <div class="card-header">
+            <div class="cal-controls">
+              <button class="btn btn-sm" id="prevMonthBtn">◀ เดือนก่อน</button>
+              <span class="cal-month-label" id="calMonthLabel"></span>
+              <button class="btn btn-sm" id="nextMonthBtn">เดือนถัดไป ▶</button>
+            </div>
+            <div class="cal-controls">
+              <button class="btn btn-sm btn-primary" id="copyScheduleNextBtn">📋 คัดลอกตารางเรียนไปเดือนถัดไป</button>
+              <button class="btn btn-sm" id="exportIcsAllBtn">📲 ส่งออก .ics (iPhone / Google)</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="selectedDateTitle">📅 รายละเอียดประจำวัน</h2>
+            <button class="btn btn-sm btn-primary" id="addOnSelectedDateBtn">+ เพิ่มงานวันนี้</button>
+          </div>
+          <div id="selectedDateList" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CHECKLIST -->
+    <section class="view" id="view-checklist">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">✅ เช็คลิสต์งานทั้งหมด</h2>
+          <div class="filter-bar">
+            <select class="select" id="filterStatus" style="width:auto">
+              <option value="all">สถานะ: ทั้งหมด</option>
+              <option value="pending">ยังไม่ทำ</option>
+              <option value="done">ทำแล้ว</option>
+            </select>
+            <select class="select" id="filterCategory" style="width:auto">
+              <option value="all">หมวด: ทั้งหมด</option>
+            </select>
+            <button class="btn btn-primary" id="openNewTaskModalBtn">+ เพิ่มงานใหม่</button>
+          </div>
+        </div>
+        <div id="checklistContainer" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SCHEDULE -->
+    <section class="view" id="view-schedule">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📚 ตารางเรียนประจำสัปดาห์ (ภาคการศึกษา 2/2569)</h2>
+            <p class="helper-text">ข้อมูลต้นแบบจากตารางเรียนจริงของคุณ สามารถแก้ไข เพิ่ม ลบ หรือสร้างลงปฏิทินรายเดือนได้</p>
+          </div>
+          <div class="filter-bar">
+            <button class="btn btn-primary" id="addCourseBtn">+ เพิ่มรายวิชา</button>
+            <button class="btn" id="applyTemplateMonthBtn">🗓️ สร้างลงเดือนที่เลือกในปฏิทิน</button>
+          </div>
+        </div>
+        <p class="tt-hint">💡 คลิกที่ช่องรายวิชาในตารางด้านล่างเพื่อแก้ไข ชื่อวิชา สถานที่/ห้องเรียน และเวลาเรียนได้ทันที</p>
+        <div class="timetable-wrap">
+          <div class="timetable" id="visualTimetable"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วัน</th>
+                <th>เวลา</th>
+                <th>รหัสวิชา</th>
+                <th>ชื่อวิชา</th>
+                <th>ห้องเรียน / รูปแบบ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SETTINGS & SYNC -->
+    <section class="view" id="view-settings">
+      <div class="settings-grid">
+        <!-- Category Manager -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🏷️ จัดการหมวดกิจกรรม</h2>
+          </div>
+          <p class="helper-text" style="margin-bottom:12px;">เพิ่มหรือลบหมวดหมู่สำหรับเลือกในหน้าแชทและเช็คลิสต์งาน</p>
+          <div class="composer-row" style="margin-bottom:12px;">
+            <input class="input" id="newCatEmoji" type="text" value="🪷" style="width:64px;text-align:center;" aria-label="อิโมจิหมวด">
+            <input class="input" id="newCatName" type="text" placeholder="ชื่อหมวดกิจกรรมใหม่ เช่น งานพิเศษ">
+            <button class="btn btn-primary" id="addCatBtn">เพิ่ม</button>
+          </div>
+          <div id="categorySettingsList" class="item-list"></div>
+        </div>
+
+        <!-- Google Calendar OAuth & iPhone Export -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🔗 เชื่อมต่อ Google Calendar &amp; iPhone</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="gcalClientId">Google OAuth Client ID (จาก Google Cloud ของคุณ)</label>
+              <input class="input" id="gcalClientId" type="text" placeholder="xxxxxxxxxxxx-xxxxxxxx.apps.googleusercontent.com">
+              <p class="helper-text">เว็บนี้ทำงานแบบ Static Site ไม่มีเซิร์ฟเวอร์เก็บ secret จึงเชื่อมต่อผ่าน OAuth ฝั่งเบราว์เซอร์โดยตรง</p>
+            </div>
+            <div class="filter-bar">
+              <button class="btn btn-primary" id="connectGcalBtn">เชื่อมต่อ Google Calendar</button>
+              <button class="btn" id="syncGcalAllBtn">ซิงก์งาน &amp; ตารางเรียนทั้งหมด</button>
+              <span id="gcalStatusText" class="helper-text"><span class="status-dot" id="gcalDot"></span> ยังไม่ได้เชื่อมต่อ</span>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0;">
+            <div>
+              <strong style="font-size:14px;">🍎 ปฏิทิน iPhone / Apple Calendar (.ics)</strong>
+              <p class="helper-text">ดาวน์โหลดไฟล์มาตรฐาน .ics พร้อมการแจ้งเตือน (VALARM) เพื่อนำเข้าปฏิทิน iPhone หรือ Google Calendar ได้ทันที</p>
+              <div style="margin-top:8px;">
+                <button class="btn btn-lotus" id="exportIcsSettingsBtn">📲 ดาวน์โหลดไฟล์ .ics ทั้งหมด</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🎨 ธีมและเอฟเฟกต์ภาพพื้นหลัง</h2>
+          </div>
+          <div class="form-grid">
+            <div class="filter-bar">
+              <button class="btn" id="settingsThemeBtn">สลับโหมดสว่าง / มืด</button>
+              <button class="btn" id="togglePetalsBtn">🌸 เอฟเฟกต์กลีบดอกบัวลอย: เปิด</button>
+            </div>
+            <div class="filter-bar">
+              <button class="btn btn-primary" id="chooseBgBtn">🖼️ เลือกภาพพื้นหลังจากเครื่อง</button>
+              <button class="btn btn-danger" id="clearBgBtn">ล้างภาพพื้นหลัง</button>
+              <input type="file" id="bgFileInput" accept="image/*" hidden>
+            </div>
+            <p class="helper-text">เลือกภาพวาดพู่กันจีนหรือภาพใดก็ได้จากเครื่องของคุณมาตั้งเป็นพื้นหลังเต็มจอ พร้อมชั้นโปร่งแสงให้อ่านตัวอักษรชัดเจนทั้งโหมดสว่างและโหมดมืด</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Task Add/Edit Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="card-header">
+        <h3 class="card-title" id="taskModalTitle">แก้ไขงาน</h3>
+        <button class="btn btn-sm" id="closeTaskModal">✕</button>
+      </div>
+      <form id="taskForm" class="form-grid">
+        <input type="hidden" id="taskIdInput">
+        <div class="field">
+          <label for="taskTitleInput">ชื่องาน / กิจกรรม</label>
+          <input class="input" id="taskTitleInput" required>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="taskDateInput">วันที่</label>
+            <input class="input" id="taskDateInput" type="date" required>
+          </div>
+          <div class="field">
+            <label for="taskTimeInput">เวลา</label>
+            <input class="input" id="taskTimeInput" type="time" value="09:00">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="taskCategoryInput">หมวดกิจกรรม</label>
+            <select class="select" id="taskCategoryInput"></select>
+          </div>
+          <div class="field">
+            <label for="taskReminderInput">แจ้งเตือนล่วงหน้า (นาที)</label>
+            <input class="input" id="taskReminderInput" type="number" min="0" max="10080" value="15">
+          </div>
+        </div>
+        <div class="field">
+          <label for="taskNotesInput">รายละเอียดเพิ่มเติม</label>
+          <textarea class="textarea" id="taskNotesInput" rows="2"></textarea>
+        </div>
+        <div class="filter-bar" style="justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="btn" id="cancelTaskModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Course Add/Edit Modal -->
+  <div class="modal-backdrop" id="courseModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="courseModalTitle">
+      <div class="card-header">
+        <h3 class="card-title" id="courseModalTitle">แก้ไขรายวิชา</h3>
+        <button class="btn btn-sm" id="closeCourseModal">✕</button>
+      </div>
+      <form id="courseForm" class="form-grid">
+        <input type="hidden" id="courseIdInput">
+        <div class="form-row">
+          <div class="field">
+            <label for="courseCodeInput">รหัสวิชา</label>
+            <input class="input" id="courseCodeInput" required placeholder="เช่น ELE315-B05">
+          </div>
+          <div class="field">
+            <label for="courseDayInput">วันเรียน</label>
+            <select class="select" id="courseDayInput">
+              <option value="1">จันทร์</option>
+              <option value="2">อังคาร</option>
+              <option value="3">พุธ</option>
+              <option value="4">พฤหัสบดี</option>
+              <option value="5">ศุกร์</option>
+              <option value="6">เสาร์</option>
+              <option value="0">อาทิตย์</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="courseNameInput">ชื่อวิชา</label>
+          <input class="input" id="courseNameInput" required>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="courseStartInput">เวลาเริ่ม</label>
+            <input class="input" id="courseStartInput" type="time" required>
+          </div>
+          <div class="field">
+            <label for="courseEndInput">เวลาเลิก</label>
+            <input class="input" id="courseEndInput" type="time" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="courseRoomInput">ห้องเรียน / รูปแบบ</label>
+          <input class="input" id="courseRoomInput" placeholder="เช่น 12-507 ห้องบรรยาย (In-Class & Online)">
+        </div>
+        <div class="filter-bar" style="justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="btn" id="cancelCourseModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกรายวิชา</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Identity Services (optional, degrades cleanly offline) -->
+  <script src="about:invalid#zPythonSafez" async defer></script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "lotus_planner_v1_2569";
+
+      const THAI_MONTHS = [
+        "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+        "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+      ];
+      const THAI_MONTH_ALIASES = {
+        "มกราคม": 0, "มกรา": 0, "ม.ค.": 0, "มค": 0,
+        "กุมภาพันธ์": 1, "กุมภา": 1, "ก.พ.": 1, "กพ": 1,
+        "มีนาคม": 2, "มีนา": 2, "มี.ค.": 2, "มีค": 2,
+        "เมษายน": 3, "เมษา": 3, "เม.ย.": 3, "เมย": 3,
+        "พฤษภาคม": 4, "พฤษภา": 4, "พ.ค.": 4, "พค": 4,
+        "มิถุนายน": 5, "มิถุนา": 5, "มิ.ย.": 5, "มิย": 5,
+        "กรกฎาคม": 6, "กรกฎา": 6, "ก.ค.": 6, "กค": 6,
+        "สิงหาคม": 7, "สิงหา": 7, "ส.ค.": 7, "สค": 7,
+        "กันยายน": 8, "กันยา": 8, "ก.ย.": 8, "กย": 8,
+        "ตุลาคม": 9, "ตุลา": 9, "ต.ค.": 9, "ตค": 9,
+        "พฤศจิกายน": 10, "พฤศจิกา": 10, "พ.ย.": 10, "พย": 10,
+        "ธันวาคม": 11, "ธันวา": 11, "ธ.ค.": 11, "ธค": 11
+      };
+      const THAI_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+
+      const DEFAULT_CATEGORIES = [
+        { id: "academic", name: "งานวิชา", emoji: "📘" },
+        { id: "university", name: "กิจกรรมมหาลัย", emoji: "🏛️" },
+        { id: "club", name: "กิจกรรมชมรม", emoji: "🪷" },
+        { id: "other", name: "อื่นๆ", emoji: "✨" }
+      ];
+
+      // Real schedule extracted from user's Semester 2/2569 screenshots
+      const DEFAULT_COURSES = [
+        { id: "c1", day: 1, code: "ELE315-B05", name: "Sciences Learning Management for Elementary Teachers", start: "09:30", end: "12:20", room: "12-507 ห้องบรรยาย (In-Class & Online)" },
+        { id: "c2", day: 1, code: "ELE314-B05", name: "Mathematics Learning Management for Elementary Teachers", start: "13:30", end: "16:20", room: "405 ห้องเรียน (In-Class & Online)" },
+        { id: "c3", day: 2, code: "ELE316-B05", name: "Integrated Learning Management for Elementary Teachers", start: "09:30", end: "12:20", room: "ARR ประสานมิตร (In-Class & Online)" },
+        { id: "c4", day: 2, code: "ELE325-B02", name: "Basic Occupation for Elementary Teacher", start: "13:30", end: "16:20", room: "203 ห้องประชุม ดร.สาโรช บัวศรี (In-Class & Online)" },
+        { id: "c5", day: 2, code: "ELE326-B02", name: "ELE326-B02", start: "16:30", end: "18:20", room: "ประสานมิตร" },
+        { id: "c6", day: 3, code: "ED371-B26", name: "Quality Assurance of Basic Education", start: "13:30", end: "14:20", room: "12-907 ห้องบรรยาย (In-Class & Online)" },
+        { id: "c7", day: 3, code: "ED382-B26", name: "Classroom Research for Learning Development", start: "14:30", end: "16:20", room: "12-907 ห้องบรรยาย (In-Class & Online)" },
+        { id: "c8", day: 4, code: "ZBS05-B01", name: "Marketing Machine", start: "08:30", end: "14:20", room: "ARR ประสานมิตร (Online)" },
+        { id: "c9", day: 5, code: "SWU198-B60", name: "Preparation for Working and Entrepreneurship", start: "08:30", end: "12:20", room: "ห้องประชุมใหญ่ ชั้น 2 (In-Class)" }
+      ];
+
+      function generateMonthClasses(year, monthIndex, courses) {
+        const result = [];
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(year, monthIndex, d);
+          const dow = dt.getDay();
+          const dateStr = formatDateISO(year, monthIndex, d);
+          courses.filter(c => c.day === dow).forEach(c => {
+            result.push({
+              id: "cls_" + dateStr + "_" + c.code + "_" + Math.random().toString(36).slice(2, 6),
+              courseId: c.id,
+              code: c.code,
+              name: c.name,
+              date: dateStr,
+              start: c.start,
+              end: c.end,
+              room: c.room
+            });
+          });
+        }
+        return result;
+      }
+
+      function formatDateISO(y, m, d) {
+        return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      }
+
+      function formatDateThai(iso) {
+        if (!iso) return "";
+        const [y, m, d] = iso.split("-").map(Number);
+        return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
+      }
+
+      function uid(prefix) {
+        return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+
+      // State
+      let state = loadState();
+      let gcalAccessToken = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.courses)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        // Initial state: January 2026 (มกราคม 2569) pre-filled with real class schedule, tasks start empty
+        return {
+          theme: "light",
+          petals: true,
+          calYear: 2026,
+          calMonth: 0,
+          selectedDate: "2026-01-05",
+          gcalClientId: "",
+          categories: DEFAULT_CATEGORIES.slice(),
+          courses: DEFAULT_COURSES.slice(),
+          classEvents: generateMonthClasses(2026, 0, DEFAULT_COURSES),
+          tasks: [],
+          chat: [
+            {
+              role: "bot",
+              text: "สวัสดีค่า~ 🌸 ยินดีต้อนรับสู่สมุดจดงานและตารางเรียน 2/2569\nพิมพ์บอกงาน วันเวลา แจ้งเตือน หรือบอกให้ยกคลาส / ย้ายวิชาได้เลยนะคะ เช่น:\n• \"วันที่ 27 ธันวา 69 มีประชุมร้านขายของชมรม ตอน บ่ายโมงครึ่ง ช่วยเตือนล่วงหน้า 15 นาที\"\n• \"วันที่ 12 มกรา 69 ยกคลาส\" หรือ \"วันที่ 19 มกรา 69 ไม่มีเรียนตอนเช้า\"\n• \"ย้ายวิชา ELE315 วันที่ 5 มกรา 69 ไปเรียนวันที่ 10 มกรา 69 ตอน 10:00\"",
+              time: "พร้อมช่วยจดแล้วค่า"
+            }
+          ]
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // Ambient petals
+      function initPetals() {
+        const layer = document.getElementById("petalLayer");
+        layer.innerHTML = "";
+        for (let i = 0; i < 14; i++) {
+          const p = document.createElement("div");
+          p.className = "petal";
+          p.style.left = (Math.random() * 100) + "%";
+          p.style.animationDuration = (11 + Math.random() * 10) + "s";
+          p.style.animationDelay = (-Math.random() * 18) + "s";
+          p.style.width = (9 + Math.random() * 6) + "px";
+          p.style.height = (12 + Math.random() * 8) + "px";
+          layer.appendChild(p);
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.getElementById("themeToggle").textContent = state.theme === "dark" ? "☀️" : "🌙";
+        document.body.classList.toggle("petals-off", !state.petals);
+        document.getElementById("togglePetalsBtn").textContent =
+          "🌸 เอฟเฟกต์กลีบดอกบัวลอย: " + (state.petals ? "เปิด" : "ปิด");
+        const bgLayer = document.getElementById("bgPhotoLayer");
+        if (bgLayer) {
+          if (state.bgPhoto) {
+            bgLayer.style.backgroundImage = `url("${state.bgPhoto}")`;
+            bgLayer.classList.add("has-photo");
+          } else {
+            bgLayer.style.backgroundImage = "";
+            bgLayer.classList.remove("has-photo");
+          }
+        }
+      }
+
+      // Navigation
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("view-" + btn.dataset.view).classList.add("active");
+          renderAll();
+        });
+      });
+
+      // Natural Language Thai Parser
+      function parseThaiDate(text, fallbackYear, fallbackMonth) {
+        // Match "วันที่ 27 ธันวา 69" or "27 ธ.ค. 2569" or "วันที่ 5"
+        const monthKeys = Object.keys(THAI_MONTH_ALIASES).sort((a, b) => b.length - a.length);
+        const monthPattern = monthKeys.map(k => k.replace(/\./g, "\\.")).join("|");
+        const fullRe = new RegExp(`(?:วันที่\\s*)?(\\d{1,2})\\s*(${monthPattern})(?:\\s*(\\d{2,4}))?`, "i");
+        const m = text.match(fullRe);
+        if (m) {
+          const day = parseInt(m[1], 10);
+          const month = THAI_MONTH_ALIASES[m[2]];
+          let year = fallbackYear;
+          if (m[3]) {
+            let yNum = parseInt(m[3], 10);
+            if (yNum < 100) yNum = 2500 + yNum;
+            if (yNum > 2400) yNum = yNum - 543;
+            year = yNum;
+          }
+          return formatDateISO(year, month, day);
+        }
+        const dayOnlyRe = /วันที่\s*(\d{1,2})/;
+        const m2 = text.match(dayOnlyRe);
+        if (m2) {
+          return formatDateISO(fallbackYear, fallbackMonth, parseInt(m2[1], 10));
+        }
+        return null;
+      }
+
+      function parseAllThaiDates(text, fallbackYear, fallbackMonth) {
+        const monthKeys = Object.keys(THAI_MONTH_ALIASES).sort((a, b) => b.length - a.length);
+        const monthPattern = monthKeys.map(k => k.replace(/\./g, "\\.")).join("|");
+        const re = new RegExp(`(?:วันที่\\s*)?(\\d{1,2})(?:\\s*(${monthPattern})(?:\\s*(\\d{2,4}))?)?`, "gi");
+        const found = [];
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          // Ensure it's a date (either preceded by วันที่ or has a month)
+          const raw = m[0];
+          if (!raw.includes("วันที่") && !m[2]) continue;
+          const day = parseInt(m[1], 10);
+          if (day < 1 || day > 31) continue;
+          const month = m[2] ? THAI_MONTH_ALIASES[m[2]] : fallbackMonth;
+          let year = fallbackYear;
+          if (m[3]) {
+            let yNum = parseInt(m[3], 10);
+            if (yNum < 100) yNum = 2500 + yNum;
+            if (yNum > 2400) yNum = yNum - 543;
+            year = yNum;
+          }
+          found.push(formatDateISO(year, month, day));
+        }
+        return found;
+      }
+
+      function parseThaiTime(text) {
+        // Explicit HH:MM
+        const hhmm = text.match(/(?:ตอน|เวลา)?\s*(\d{1,2})[:.](\d{2})\s*(?:น\.?)?/);
+        if (hhmm) {
+          const h = Math.min(23, parseInt(hhmm[1], 10));
+          const min = Math.min(59, parseInt(hhmm[2], 10));
+          return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+        }
+        if (/บ่ายโมงครึ่ง/.test(text)) return "13:30";
+        if (/บ่ายโมง/.test(text)) return "13:00";
+        if (/เที่ยงครึ่ง/.test(text)) return "12:30";
+        if (/เที่ยง/.test(text)) return "12:00";
+        const pm = text.match(/บ่าย\s*(\d{1,2})\s*โมง(ครึ่ง)?/);
+        if (pm) {
+          const h = 12 + parseInt(pm[1], 10);
+          return `${String(h).padStart(2, "0")}:${pm[2] ? "30" : "00"}`;
+        }
+        const am = text.match(/(\d{1,2})\s*โมง(ครึ่ง)?\s*(เช้า|เย็น)?/);
+        if (am) {
+          let h = parseInt(am[1], 10);
+          if (am[3] === "เย็น" && h < 12) h += 12;
+          return `${String(h).padStart(2, "0")}:${am[2] ? "30" : "00"}`;
+        }
+        return "09:00";
+      }
+
+      function parseReminderMinutes(text) {
+        const minM = text.match(/(?:เตือน|ล่วงหน้า)[^\d]*(\d+)\s*นาที/);
+        if (minM) return parseInt(minM[1], 10);
+        const hrM = text.match(/(?:เตือน|ล่วงหน้า)[^\d]*(\d+)\s*(?:ชั่วโมง|ชม\.?)/);
+        if (hrM) return parseInt(hrM[1], 10) * 60;
+        const dayM = text.match(/(?:เตือน|ล่วงหน้า)[^\d]*(\d+)\s*วัน/);
+        if (dayM) return parseInt(dayM[1], 10) * 1440;
+        return 15;
+      }
+
+      function detectCategory(text, manualCatId) {
+        if (manualCatId && manualCatId !== "auto") return manualCatId;
+        if (/ชมรม|สโมสร|ร้านขายของชมรม/.test(text)) return "club";
+        if (/มหาลัย|มหาวิทยาลัย|คณะ|ปฐมนิเทศ|กิจกรรมกลาง/.test(text)) return "university";
+        if (/วิชา|การบ้าน|ส่งงาน|รายงาน|สอบ|ควิซ|พรีเซนต์|ELE|ED3|ZBS|SWU/i.test(text)) return "academic";
+        return state.categories[state.categories.length - 1]?.id || "other";
+      }
+
+      function getCategoryById(id) {
+        return state.categories.find(c => c.id === id) || { id: "other", name: "อื่นๆ", emoji: "✨" };
+      }
+
+      function findCourseCodeInText(text) {
+        const upper = text.toUpperCase();
+        for (const c of state.courses) {
+          const shortCode = c.code.split("-")[0];
+          if (upper.includes(c.code.toUpperCase()) || upper.includes(shortCode.toUpperCase())) {
+            return c.code;
+          }
+        }
+        const m = upper.match(/[A-Z]{2,4}\d{2,3}(?:-[A-Z0-9]+)?/);
+        return m ? m[0] : null;
+      }
+
+      function handleChatSubmit() {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        const manualCat = document.getElementById("chatCategorySelect").value;
+        const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+
+        state.chat.push({ role: "user", text, time: nowStr });
+        input.value = "";
+
+        const reply = processNaturalCommand(text, manualCat);
+        state.chat.push({ role: "bot", text: reply, time: nowStr });
+        saveState();
+        renderAll();
+        const box = document.getElementById("chatMessages");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function processNaturalCommand(text, manualCat) {
+        // 1. Check RESCHEDULE / SWAP class: "ย้ายวิชา..." or "สลับวิชา..."
+        if (/ย้าย|สลับ/.test(text) && (/วิชา|เรียน|คลาส|[A-Z]{2,4}\d{2,3}/i.test(text))) {
+          const code = findCourseCodeInText(text);
+          const dates = parseAllThaiDates(text, state.calYear, state.calMonth);
+          const newTime = parseThaiTime(text);
+          if (!code || dates.length === 0) {
+            return "ช่วยระบุรหัสวิชาและวันที่ต้องการย้ายเพิ่มอีกนิดนะคะ 🌸 เช่น \"ย้ายวิชา ELE315 วันที่ 5 มกรา 69 ไปเรียนวันที่ 10 มกรา 69 ตอน 10:00\"";
+          }
+          const fromDate = dates.length >= 2 ? dates[0] : null;
+          const toDate = dates.length >= 2 ? dates[1] : dates[0];
+          const shortCode = code.split("-")[0].toUpperCase();
+
+          let targetIdx = -1;
+          if (fromDate) {
+            targetIdx = state.classEvents.findIndex(e => e.date === fromDate && e.code.toUpperCase().includes(shortCode));
+          } else {
+            targetIdx = state.classEvents.findIndex(e => e.code.toUpperCase().includes(shortCode));
+          }
+
+          const courseTemplate = state.courses.find(c => c.code.toUpperCase().includes(shortCode));
+          const durationMins = courseTemplate ? (toMins(courseTemplate.end) - toMins(courseTemplate.start)) : 120;
+          const newEnd = fromMins(toMins(newTime) + durationMins);
+
+          if (targetIdx >= 0) {
+            const ev = state.classEvents[targetIdx];
+            ev.date = toDate;
+            ev.start = newTime;
+            ev.end = newEnd;
+            state.selectedDate = toDate;
+            return `รับทราบค่า~ 🪷 ย้ายวิชา ${ev.code} ไปเรียนวันที่ ${formatDateThai(toDate)} เวลา ${newTime} - ${newEnd} น. เรียบร้อยแล้วค่ะ!`;
+          } else if (courseTemplate) {
+            state.classEvents.push({
+              id: uid("cls"),
+              courseId: courseTemplate.id,
+              code: courseTemplate.code,
+              name: courseTemplate.name,
+              date: toDate,
+              start: newTime,
+              end: newEnd,
+              room: courseTemplate.room
+            });
+            state.selectedDate = toDate;
+            return `บันทึกการเรียนชดเชย/สลับตารางวิชา ${courseTemplate.code} วันที่ ${formatDateThai(toDate)} เวลา ${newTime} - ${newEnd} น. ให้แล้วนะคะ 🌸`;
+          }
+          return `ไม่พบวิชา ${code} ในตารางเรียนค่ะ ลองตรวจสอบรหัสวิชาในหน้าตารางเรียนดูนะคะ`;
+        }
+
+        // 2. Check CANCEL class: "ไม่มีเรียน", "ยกคลาส", "งดเรียน"
+        if (/ไม่มีเรียน|ยกคลาส|งดเรียน|หยุดเรียน/.test(text)) {
+          const targetDate = parseThaiDate(text, state.calYear, state.calMonth);
+          if (!targetDate) {
+            return "ช่วยบอกวันที่ต้องการงดเรียนด้วยนะคะ 🌸 เช่น \"วันที่ 12 มกรา 69 ยกคลาส\" หรือ \"วันที่ 19 ไม่มีเรียนตอนเช้า\"";
+          }
+          const code = findCourseCodeInText(text);
+          const isMorning = /ตอนเช้า|ช่วงเช้า|คาบเช้า|เช้า/.test(text) && !/บ่าย/.test(text);
+          const isAfternoon = /ตอนบ่าย|ช่วงบ่าย|คาบบ่าย|บ่าย/.test(text) && !/เช้า/.test(text);
+
+          const before = state.classEvents.length;
+          const removed = [];
+          state.classEvents = state.classEvents.filter(ev => {
+            if (ev.date !== targetDate) return true;
+            if (code) {
+              const shortCode = code.split("-")[0].toUpperCase();
+              if (ev.code.toUpperCase().includes(shortCode)) {
+                removed.push(ev.code);
+                return false;
+              }
+              return true;
+            }
+            const startM = toMins(ev.start);
+            if (isMorning) {
+              if (startM < 12 * 60 + 30) { removed.push(ev.code); return false; }
+              return true;
+            }
+            if (isAfternoon) {
+              if (startM >= 12 * 60 + 30) { removed.push(ev.code); return false; }
+              return true;
+            }
+            removed.push(ev.code);
+            return false;
+          });
+
+          state.selectedDate = targetDate;
+          if (before === state.classEvents.length) {
+            return `วันที่ ${formatDateThai(targetDate)} ไม่พบวิชาที่ตรงเงื่อนไขในตารางเรียนค่ะ 🍃`;
+          }
+          const periodLabel = isMorning ? "ช่วงเช้า" : (isAfternoon ? "ช่วงบ่าย" : "ทั้งวัน");
+          return `รับทราบค่า~ 🍃 ลบตารางเรียนวันที่ ${formatDateThai(targetDate)} (${code ? code : periodLabel}) ออกให้เรียบร้อยแล้วค่ะ\nวิชาที่ลบ: ${removed.join(", ")}`;
+        }
+
+        // 3. Otherwise: CREATE TASK
+        const date = parseThaiDate(text, state.calYear, state.calMonth) || state.selectedDate;
+        const time = parseThaiTime(text);
+        const reminder = parseReminderMinutes(text);
+        const catId = detectCategory(text, manualCat);
+        const cat = getCategoryById(catId);
+
+        // Clean title from filler
+        let title = text
+          .replace(/วันที่\s*\d{1,2}(\s*[ก-ฮ.]+\s*(\d{2,4})?)?/g, "")
+          .replace(/(ตอน|เวลา)\s*([0-9:.]+|บ่ายโมงครึ่ง|บ่ายโมง|เที่ยงครึ่ง|เที่ยง|บ่าย\s*\d+\s*โมง(ครึ่ง)?|\d+\s*โมง(ครึ่ง)?)/g, "")
+          .replace(/ช่วยเตือนล่วงหน้า.*$/g, "")
+          .replace(/เตือนล่วงหน้า.*$/g, "")
+          .replace(/^มี\s*/, "")
+          .trim();
+        if (!title) title = text;
+
+        const newTask = {
+          id: uid("task"),
+          title,
+          date,
+          time,
+          reminder,
+          categoryId: catId,
+          notes: text,
+          done: false
+        };
+        state.tasks.push(newTask);
+        state.selectedDate = date;
+        const [y, m] = date.split("-").map(Number);
+        state.calYear = y;
+        state.calMonth = m - 1;
+
+        return `บันทึกแล้วค่า~ รับทราบเรียบร้อย! 🌸\n• งาน: ${title}\n• หมวด: ${cat.emoji} ${cat.name}\n• วันที่: ${formatDateThai(date)} เวลา ${time} น.\n• แจ้งเตือนล่วงหน้า: ${reminder} นาที\nเพิ่มลงปฏิทินและเช็คลิสต์ให้แล้วนะคะ ✨`;
+      }
+
+      function toMins(hhmm) {
+        const [h, m] = hhmm.split(":").map(Number);
+        return h * 60 + m;
+      }
+      function fromMins(total) {
+        const h = Math.floor(total / 60) % 24;
+        const m = total % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      // Renderers
+      function renderCategorySelects() {
+        const chatSel = document.getElementById("chatCategorySelect");
+        const curChat = chatSel.value || "auto";
+        chatSel.innerHTML = `<option value="auto">✨ จับหมวดอัตโนมัติ</option>` +
+          state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join("");
+        chatSel.value = curChat;
+
+        const filterCat = document.getElementById("filterCategory");
+        const curFilter = filterCat.value || "all";
+        filterCat.innerHTML = `<option value="all">หมวด: ทั้งหมด</option>` +
+          state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join("");
+        filterCat.value = curFilter;
+
+        const taskCat = document.getElementById("taskCategoryInput");
+        taskCat.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join("");
+      }
+
+      function renderChat() {
+        const box = document.getElementById("chatMessages");
+        box.innerHTML = state.chat.map(m => `
+          <div class="msg ${m.role}">
+            ${escapeHtml(m.text)}
+            <span class="msg-meta">${escapeHtml(m.time || "")}</span>
+          </div>
+        `).join("");
+        box.scrollTop = box.scrollHeight;
+
+        const upBox = document.getElementById("upcomingTasksList");
+        const upcoming = state.tasks
+          .filter(t => !t.done)
+          .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+          .slice(0, 6);
+        if (upcoming.length === 0) {
+          upBox.innerHTML = `<div class="empty-state">🪷 ยังไม่มีงานค้างค่ะ<br>ลองพิมพ์บอกงานในช่องแชทได้เลย</div>`;
+        } else {
+          upBox.innerHTML = upcoming.map(renderTaskCard).join("");
+        }
+      }
+
+      function renderTaskCard(t) {
+        const cat = getCategoryById(t.categoryId);
+        return `
+          <div class="item-card ${t.done ? "done" : ""}">
+            <button class="check-btn ${t.done ? "checked" : ""}" data-toggle-task="${t.id}" title="ทำเครื่องหมายว่าทำแล้ว">${t.done ? "✓" : ""}</button>
+            <div class="item-body">
+              <div class="item-title">${escapeHtml(t.title)}</div>
+              <div class="item-meta">
+                <span class="badge badge-lotus">${cat.emoji} ${escapeHtml(cat.name)}</span>
+                <span>📅 ${formatDateThai(t.date)} · ${t.time} น.</span>
+                <span>🔔 เตือน ${t.reminder} นาที</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm" data-edit-task="${t.id}">แก้ไข</button>
+              <button class="btn btn-sm btn-danger" data-del-task="${t.id}">ลบ</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalendar() {
+        const y = state.calYear;
+        const m = state.calMonth;
+        document.getElementById("calMonthLabel").textContent = `${THAI_MONTHS[m]} ${y + 543}`;
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const prevDays = new Date(y, m, 0).getDate();
+
+        const cells = [];
+        for (let i = firstDay - 1; i >= 0; i--) {
+          const d = prevDays - i;
+          const pm = m === 0 ? 11 : m - 1;
+          const py = m === 0 ? y - 1 : y;
+          cells.push({ date: formatDateISO(py, pm, d), day: d, other: true });
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          cells.push({ date: formatDateISO(y, m, d), day: d, other: false });
+        }
+        while (cells.length % 7 !== 0) {
+          const d = cells.length - (firstDay + daysInMonth) + 1;
+          const nm = m === 11 ? 0 : m + 1;
+          const ny = m === 11 ? y + 1 : y;
+          cells.push({ date: formatDateISO(ny, nm, d), day: d, other: true });
+        }
+
+        const grid = document.getElementById("calGrid");
+        grid.innerHTML = cells.map(c => {
+          const cls = state.classEvents.filter(e => e.date === c.date);
+          const tks = state.tasks.filter(t => t.date === c.date);
+          const pills = [
+            ...cls.slice(0, 2).map(e => `<div class="cal-pill class-pill">${escapeHtml(e.code.split("-")[0])} ${e.start}</div>`),
+            ...tks.slice(0, 2).map(t => `<div class="cal-pill task-pill ${t.done ? "done" : ""}">${escapeHtml(t.title)}</div>`)
+          ];
+          const extra = (cls.length + tks.length) - pills.length;
+          if (extra > 0) pills.push(`<div class="cal-pill" style="color:var(--muted)">+${extra} รายการ</div>`);
+          return `
+            <div class="cal-cell ${c.other ? "other-month" : ""} ${c.date === state.selectedDate ? "selected" : ""}" data-select-date="${c.date}">
+              <div class="cal-day-num"><span>${c.day}</span></div>
+              ${pills.join("")}
+            </div>
+          `;
+        }).join("");
+
+        renderSelectedDate();
+      }
+
+      function renderSelectedDate() {
+        const d = state.selectedDate;
+        document.getElementById("selectedDateTitle").textContent = `📅 ${formatDateThai(d)}`;
+        const list = document.getElementById("selectedDateList");
+        const cls = state.classEvents.filter(e => e.date === d).sort((a, b) => a.start.localeCompare(b.start));
+        const tks = state.tasks.filter(t => t.date === d).sort((a, b) => a.time.localeCompare(b.time));
+
+        if (cls.length === 0 && tks.length === 0) {
+          list.innerHTML = `<div class="empty-state">🍃 ไม่มีตารางเรียนหรืองานในวันนี้</div>`;
+          return;
+        }
+        const clsHtml = cls.map(e => `
+          <div class="item-card">
+            <div class="item-body">
+              <div class="item-title">📚 ${escapeHtml(e.code)} — ${escapeHtml(e.name)}</div>
+              <div class="item-meta">
+                <span class="badge">⏰ ${e.start} - ${e.end} น.</span>
+                <span>📍 ${escapeHtml(e.room || "ประสานมิตร")}</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm btn-danger" data-del-class-event="${e.id}">งดคลาสนี้</button>
+            </div>
+          </div>
+        `).join("");
+        const tksHtml = tks.map(renderTaskCard).join("");
+        list.innerHTML = clsHtml + tksHtml;
+      }
+
+      function renderChecklist() {
+        const status = document.getElementById("filterStatus").value;
+        const cat = document.getElementById("filterCategory").value;
+        let items = state.tasks.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+        if (status === "pending") items = items.filter(t => !t.done);
+        if (status === "done") items = items.filter(t => t.done);
+        if (cat !== "all") items = items.filter(t => t.categoryId === cat);
+
+        const box = document.getElementById("checklistContainer");
+        if (items.length === 0) {
+          box.innerHTML = `<div class="empty-state">✨ ไม่มีรายการงานตามตัวกรองที่เลือก</div>`;
+        } else {
+          box.innerHTML = items.map(renderTaskCard).join("");
+        }
+      }
+
+      function renderSchedule() {
+        // 1. Visual Weekly Timetable Grid (08:00 - 19:00)
+        const ttEl = document.getElementById("visualTimetable");
+        if (ttEl) {
+          const startHour = 8;
+          const totalHours = 11; // 08:00 to 19:00
+          const totalMins = totalHours * 60;
+          const hours = Array.from({ length: totalHours }, (_, i) => startHour + i);
+
+          // Show Mon-Fri by default, plus Sat/Sun if any course is scheduled on them
+          const activeDays = [1, 2, 3, 4, 5];
+          if (state.courses.some(c => c.day === 6)) activeDays.push(6);
+          if (state.courses.some(c => c.day === 0)) activeDays.push(0);
+
+          const headerHtml = `
+            <div class="tt-header">
+              <div class="tt-corner">วัน / เวลา</div>
+              ${hours.map(h => `<div class="tt-hour">${String(h).padStart(2, "0")}:00</div>`).join("")}
+            </div>
+          `;
+
+          const rowsHtml = activeDays.map(dayNum => {
+            const dayCourses = state.courses
+              .filter(c => c.day === dayNum)
+              .sort((a, b) => a.start.localeCompare(b.start));
+
+            const blocksHtml = dayCourses.map((c, idx) => {
+              const sMin = Math.max(startHour * 60, toMins(c.start));
+              const eMin = Math.min((startHour + totalHours) * 60, toMins(c.end));
+              const leftPct = ((sMin - startHour * 60) / totalMins) * 100;
+              const widthPct = Math.max(4, ((eMin - sMin) / totalMins) * 100);
+              const tone = "tone-" + (((dayNum + idx) % 4) + 1);
+              return `
+                <button type="button" class="tt-block ${tone}" data-edit-course="${c.id}"
+                  style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;"
+                  title="${escapeHtml(c.code)} — ${escapeHtml(c.name)} (${c.start}-${c.end}) คลิกเพื่อแก้ไข">
+                  <span class="tt-block-code">${escapeHtml(c.code)}</span>
+                  <span class="tt-block-time">${c.start} - ${c.end}</span>
+                  <span class="tt-block-room">📍 ${escapeHtml(c.room || "-")}</span>
+                </button>
+              `;
+            }).join("");
+
+            const slotsHtml = hours.map(() => `<div class="tt-slot"></div>`).join("");
+            return `
+              <div class="tt-row">
+                <div class="tt-day">${THAI_DAYS[dayNum]}</div>
+                <div class="tt-track">
+                  ${slotsHtml}
+                  ${blocksHtml}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          ttEl.innerHTML = headerHtml + rowsHtml;
+        }
+
+        // 2. Detailed Course Table
+        const tbody = document.getElementById("scheduleTableBody");
+        const sorted = state.courses.slice().sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
+        if (sorted.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">ยังไม่มีรายวิชาในตารางเรียน</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = sorted.map(c => `
+          <tr>
+            <td><strong>${THAI_DAYS[c.day]}</strong></td>
+            <td>${c.start} - ${c.end}</td>
+            <td><span class="badge">${escapeHtml(c.code)}</span></td>
+            <td>${escapeHtml(c.name)}</td>
+            <td>${escapeHtml(c.room || "-")}</td>
+            <td>
+              <button class="btn btn-sm" data-edit-course="${c.id}">แก้ไข</button>
+              <button class="btn btn-sm btn-danger" data-del-course="${c.id}">ลบ</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      function renderSettings() {
+        document.getElementById("gcalClientId").value = state.gcalClientId || "";
+        const list = document.getElementById("categorySettingsList");
+        list.innerHTML = state.categories.map(c => `
+          <div class="item-card" style="align-items:center;padding:9px 12px;">
+            <div class="item-body"><strong>${c.emoji} ${escapeHtml(c.name)}</strong></div>
+            <button class="btn btn-sm btn-danger" data-del-cat="${c.id}" ${state.categories.length <= 1 ? "disabled" : ""}>ลบ</button>
+          </div>
+        `).join("");
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderCategorySelects();
+        renderChat();
+        renderCalendar();
+        renderChecklist();
+        renderSchedule();
+        renderSettings();
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[ch]));
+      }
+
+      // Modals
+      function openTaskModal(task) {
+        renderCategorySelects();
+        document.getElementById("taskModalTitle").textContent = task ? "แก้ไขงาน" : "เพิ่มงานใหม่";
+        document.getElementById("taskIdInput").value = task ? task.id : "";
+        document.getElementById("taskTitleInput").value = task ? task.title : "";
+        document.getElementById("taskDateInput").value = task ? task.date : state.selectedDate;
+        document.getElementById("taskTimeInput").value = task ? task.time : "09:00";
+        document.getElementById("taskCategoryInput").value = task ? task.categoryId : (state.categories[0]?.id || "other");
+        document.getElementById("taskReminderInput").value = task ? task.reminder : 15;
+        document.getElementById("taskNotesInput").value = task ? (task.notes || "") : "";
+        document.getElementById("taskModal").classList.add("open");
+      }
+
+      function closeTaskModal() {
+        document.getElementById("taskModal").classList.remove("open");
+      }
+
+      function openCourseModal(course) {
+        document.getElementById("courseModalTitle").textContent = course ? "แก้ไขรายวิชา" : "เพิ่มรายวิชาใหม่";
+        document.getElementById("courseIdInput").value = course ? course.id : "";
+        document.getElementById("courseCodeInput").value = course ? course.code : "";
+        document.getElementById("courseDayInput").value = course ? String(course.day) : "1";
+        document.getElementById("courseNameInput").value = course ? course.name : "";
+        document.getElementById("courseStartInput").value = course ? course.start : "09:30";
+        document.getElementById("courseEndInput").value = course ? course.end : "12:20";
+        document.getElementById("courseRoomInput").value = course ? (course.room || "") : "";
+        document.getElementById("courseModal").classList.add("open");
+      }
+
+      function closeCourseModal() {
+        document.getElementById("courseModal").classList.remove("open");
+      }
+
+      // ICS Export (iPhone / Apple Calendar & Google Calendar import)
+      function exportIcs() {
+        const lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//LotusPlanner//2569//TH",
+          "CALSCALE:GREGORIAN"
+        ];
+        const toIcsDt = (dateStr, timeStr) => dateStr.replace(/-/g, "") + "T" + timeStr.replace(":", "") + "00";
+
+        state.tasks.forEach(t => {
+          const start = toIcsDt(t.date, t.time);
+          const end = toIcsDt(t.date, fromMins(toMins(t.time) + 60));
+          const cat = getCategoryById(t.categoryId);
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${t.id}@lotusplanner`,
+            `DTSTART:${start}`,
+            `DTEND:${end}`,
+            `SUMMARY:${cat.emoji} ${t.title}`,
+            `DESCRIPTION:${(t.notes || "").replace(/\n/g, "\\n")}`,
+            "BEGIN:VALARM",
+            `TRIGGER:-PT${t.reminder || 15}M`,
+            "ACTION:DISPLAY",
+            `DESCRIPTION:แจ้งเตือน ${t.title}`,
+            "END:VALARM",
+            "END:VEVENT"
+          );
+        });
+
+        state.classEvents.forEach(c => {
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${c.id}@lotusplanner`,
+            `DTSTART:${toIcsDt(c.date, c.start)}`,
+            `DTEND:${toIcsDt(c.date, c.end)}`,
+            `SUMMARY:📚 ${c.code} ${c.name}`,
+            `LOCATION:${c.room || "ประสานมิตร"}`,
+            "BEGIN:VALARM",
+            "TRIGGER:-PT15M",
+            "ACTION:DISPLAY",
+            `DESCRIPTION:ใกล้ถึงเวลาเรียน ${c.code}`,
+            "END:VALARM",
+            "END:VEVENT"
+          );
+        });
+
+        lines.push("END:VCALENDAR");
+        const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "lotus-planner-2569.ics";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Google Calendar OAuth (browser-side GIS)
+      function connectGoogleCalendar() {
+        const clientId = document.getElementById("gcalClientId").value.trim();
+        state.gcalClientId = clientId;
+        saveState();
+        const statusEl = document.getElementById("gcalStatusText");
+        if (!clientId) {
+          statusEl.innerHTML = `<span class="status-dot"></span> กรุณากรอก Google OAuth Client ID ก่อนเชื่อมต่อค่ะ`;
+          return;
+        }
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          statusEl.innerHTML = `<span class="status-dot"></span> ไม่สามารถโหลด Google OAuth ในโหมดนี้ได้ (ใช้งานได้เมื่อเปิดไฟล์แบบ Standalone)`;
+          return;
+        }
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: "about:invalid#zPythonSafez",
+          callback: (resp) => {
+            if (resp && resp.access_token) {
+              gcalAccessToken = resp.access_token;
+              statusEl.innerHTML = `<span class="status-dot connected"></span> เชื่อมต่อ Google Calendar สำเร็จแล้วค่ะ`;
+            } else {
+              statusEl.innerHTML = `<span class="status-dot"></span> เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ Client ID`;
+            }
+          }
+        });
+        tokenClient.requestAccessToken();
+      }
+
+      async function syncAllToGoogleCalendar() {
+        const statusEl = document.getElementById("gcalStatusText");
+        if (!gcalAccessToken) {
+          statusEl.innerHTML = `<span class="status-dot"></span> กรุณากด "เชื่อมต่อ Google Calendar" ก่อนซิงก์นะคะ`;
+          return;
+        }
+        statusEl.innerHTML = `<span class="status-dot connected"></span> กำลังซิงก์ข้อมูลไปยัง Google Calendar...`;
+        let ok = 0;
+        for (const t of state.tasks) {
+          const body = {
+            summary: `${getCategoryById(t.categoryId).emoji} ${t.title}`,
+            description: t.notes || "",
+            start: { dateTime: `${t.date}T${t.time}:00+07:00` },
+            end: { dateTime: `${t.date}T${fromMins(toMins(t.time) + 60)}:00+07:00` },
+            reminders: { useDefault: false, overrides: [{ method: "popup", minutes: Number(t.reminder || 15) }] }
+          };
+          const res = await fetch("about:invalid#zPythonSafez", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + gcalAccessToken, "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          if (res.ok) ok++;
+        }
+        statusEl.innerHTML = `<span class="status-dot connected"></span> ซิงก์งานไปยัง Google Calendar สำเร็จ ${ok} รายการค่ะ`;
+      }
+
+      // Event Listeners
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyTheme();
+      });
+      document.getElementById("settingsThemeBtn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyTheme();
+      });
+      document.getElementById("togglePetalsBtn").addEventListener("click", () => {
+        state.petals = !state.petals;
+        saveState();
+        applyTheme();
+      });
+
+      const bgFileInput = document.getElementById("bgFileInput");
+      document.getElementById("quickBgBtn").addEventListener("click", () => bgFileInput.click());
+      document.getElementById("chooseBgBtn").addEventListener("click", () => bgFileInput.click());
+      document.getElementById("clearBgBtn").addEventListener("click", () => {
+        state.bgPhoto = "";
+        saveState();
+        applyTheme();
+      });
+      bgFileInput.addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1440;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            state.bgPhoto = canvas.toDataURL("image/jpeg", 0.82);
+            saveState();
+            applyTheme();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        bgFileInput.value = "";
+      });
+
+      document.getElementById("chatSendBtn").addEventListener("click", handleChatSubmit);
+      document.getElementById("chatInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") handleChatSubmit();
+      });
+      document.getElementById("clearChatBtn").addEventListener("click", () => {
+        state.chat = [state.chat[0]];
+        saveState();
+        renderChat();
+      });
+      document.querySelectorAll(".chip[data-example]").forEach(ch => {
+        ch.addEventListener("click", () => {
+          document.getElementById("chatInput").value = ch.dataset.example;
+          document.getElementById("chatInput").focus();
+        });
+      });
+
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        if (state.calMonth === 0) { state.calMonth = 11; state.calYear--; } else { state.calMonth--; }
+        saveState();
+        renderCalendar();
+      });
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        if (state.calMonth === 11) { state.calMonth = 0; state.calYear++; } else { state.calMonth++; }
+        saveState();
+        renderCalendar();
+      });
+
+      document.getElementById("copyScheduleNextBtn").addEventListener("click", () => {
+        const ny = state.calMonth === 11 ? state.calYear + 1 : state.calYear;
+        const nm = state.calMonth === 11 ? 0 : state.calMonth + 1;
+        const prefix = `${ny}-${String(nm + 1).padStart(2, "0")}`;
+        state.classEvents = state.classEvents.filter(e => !e.date.startsWith(prefix));
+        state.classEvents.push(...generateMonthClasses(ny, nm, state.courses));
+        state.calYear = ny;
+        state.calMonth = nm;
+        state.selectedDate = `${prefix}-01`;
+        saveState();
+        renderCalendar();
+      });
+
+      document.getElementById("applyTemplateMonthBtn").addEventListener("click", () => {
+        const prefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}`;
+        state.classEvents = state.classEvents.filter(e => !e.date.startsWith(prefix));
+        state.classEvents.push(...generateMonthClasses(state.calYear, state.calMonth, state.courses));
+        saveState();
+        renderCalendar();
+      });
+
+      document.getElementById("exportIcsAllBtn").addEventListener("click", exportIcs);
+      document.getElementById("exportIcsSettingsBtn").addEventListener("click", exportIcs);
+      document.getElementById("connectGcalBtn").addEventListener("click", connectGoogleCalendar);
+      document.getElementById("syncGcalAllBtn").addEventListener("click", syncAllToGoogleCalendar);
+
+      document.getElementById("quickAddTaskBtn").addEventListener("click", () => openTaskModal(null));
+      document.getElementById("addOnSelectedDateBtn").addEventListener("click", () => openTaskModal(null));
+      document.getElementById("openNewTaskModalBtn").addEventListener("click", () => openTaskModal(null));
+      document.getElementById("closeTaskModal").addEventListener("click", closeTaskModal);
+      document.getElementById("cancelTaskModal").addEventListener("click", closeTaskModal);
+
+      document.getElementById("taskForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("taskIdInput").value;
+        const data = {
+          title: document.getElementById("taskTitleInput").value.trim(),
+          date: document.getElementById("taskDateInput").value,
+          time: document.getElementById("taskTimeInput").value || "09:00",
+          categoryId: document.getElementById("taskCategoryInput").value,
+          reminder: parseInt(document.getElementById("taskReminderInput").value, 10) || 15,
+          notes: document.getElementById("taskNotesInput").value.trim()
+        };
+        if (id) {
+          const existing = state.tasks.find(t => t.id === id);
+          if (existing) Object.assign(existing, data);
+        } else {
+          state.tasks.push({ id: uid("task"), done: false, ...data });
+        }
+        state.selectedDate = data.date;
+        saveState();
+        closeTaskModal();
+        renderAll();
+      });
+
+      document.getElementById("addCourseBtn").addEventListener("click", () => openCourseModal(null));
+      document.getElementById("closeCourseModal").addEventListener("click", closeCourseModal);
+      document.getElementById("cancelCourseModal").addEventListener("click", closeCourseModal);
+
+      document.getElementById("courseForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("courseIdInput").value;
+        const data = {
+          code: document.getElementById("courseCodeInput").value.trim(),
+          day: parseInt(document.getElementById("courseDayInput").value, 10),
+          name: document.getElementById("courseNameInput").value.trim(),
+          start: document.getElementById("courseStartInput").value,
+          end: document.getElementById("courseEndInput").value,
+          room: document.getElementById("courseRoomInput").value.trim()
+        };
+        if (id) {
+          const existing = state.courses.find(c => c.id === id);
+          if (existing) Object.assign(existing, data);
+        } else {
+          state.courses.push({ id: uid("c"), ...data });
+        }
+        saveState();
+        closeCourseModal();
+        renderAll();
+      });
+
+      document.getElementById("addCatBtn").addEventListener("click", () => {
+        const name = document.getElementById("newCatName").value.trim();
+        const emoji = document.getElementById("newCatEmoji").value.trim() || "🪷";
+        if (!name) return;
+        state.categories.push({ id: uid("cat"), name, emoji });
+        document.getElementById("newCatName").value = "";
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("filterStatus").addEventListener("change", renderChecklist);
+      document.getElementById("filterCategory").addEventListener("change", renderChecklist);
+
+      // Delegated clicks
+      document.addEventListener("click", e => {
+        const toggleId = e.target.closest("[data-toggle-task]")?.dataset.toggleTask;
+        if (toggleId) {
+          const t = state.tasks.find(x => x.id === toggleId);
+          if (t) { t.done = !t.done; saveState(); renderAll(); }
+          return;
+        }
+        const editTaskId = e.target.closest("[data-edit-task]")?.dataset.editTask;
+        if (editTaskId) {
+          const t = state.tasks.find(x => x.id === editTaskId);
+          if (t) openTaskModal(t);
+          return;
+        }
+        const delTaskId = e.target.closest("[data-del-task]")?.dataset.delTask;
+        if (delTaskId) {
+          state.tasks = state.tasks.filter(x => x.id !== delTaskId);
+          saveState(); renderAll();
+          return;
+        }
+        const selDate = e.target.closest("[data-select-date]")?.dataset.selectDate;
+        if (selDate) {
+          state.selectedDate = selDate;
+          saveState(); renderCalendar();
+          return;
+        }
+        const delClsEv = e.target.closest("[data-del-class-event]")?.dataset.delClassEvent;
+        if (delClsEv) {
+          state.classEvents = state.classEvents.filter(x => x.id !== delClsEv);
+          saveState(); renderCalendar();
+          return;
+        }
+        const editCourseId = e.target.closest("[data-edit-course]")?.dataset.editCourse;
+        if (editCourseId) {
+          const c = state.courses.find(x => x.id === editCourseId);
+          if (c) openCourseModal(c);
+          return;
+        }
+        const delCourseId = e.target.closest("[data-del-course]")?.dataset.delCourse;
+        if (delCourseId) {
+          state.courses = state.courses.filter(x => x.id !== delCourseId);
+          saveState(); renderSchedule();
+          return;
+        }
+        const delCatId = e.target.closest("[data-del-cat]")?.dataset.delCat;
+        if (delCatId && state.categories.length > 1) {
+          state.categories = state.categories.filter(x => x.id !== delCatId);
+          saveState(); renderAll();
+          return;
+        }
+      });
+
+      initPetals();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
